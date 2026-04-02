@@ -39,4 +39,5 @@ next-env.d.ts
 
 # contracts
 contracts/evm/out/
+contracts/evm/cache/
 contracts/stacks/.cache/
