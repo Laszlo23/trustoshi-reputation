@@ -1,36 +1,80 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Trustoshi MVP
 
-## Getting Started
+Bitcoin-native reputation prototype: **Next.js 14**, **Tailwind**, **shadcn/ui**, **Framer Motion**, **PostgreSQL** (Prisma), **Redis** (optional cache), **sats-connect** for Bitcoin wallets, **wagmi + viem** on **Base / Base Sepolia** for staking and rewards UX.
 
-First, run the development server:
+## Prerequisites
 
-```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
-```
+- Node 20+
+- Docker (for PostgreSQL and Redis locally)
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+## Setup
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+1. Copy environment variables:
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+   ```bash
+   cp .env.example .env
+   ```
 
-## Learn More
+2. Start Postgres and Redis:
 
-To learn more about Next.js, take a look at the following resources:
+   ```bash
+   docker compose up -d
+   ```
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+   Default ports in `.env.example` match `docker-compose.yml` (Postgres **5433**, Redis **6380**) to avoid clashes with local services. Adjust if needed.
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+3. Install and migrate:
 
-## Deploy on Vercel
+   ```bash
+   npm install
+   npx prisma migrate dev
+   npm run db:seed
+   ```
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+4. Run the app:
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+   ```bash
+   npm run dev
+   ```
+
+   Open [http://localhost:3000](http://localhost:3000).
+
+## Scripts
+
+| Command            | Description                    |
+| ------------------ | ------------------------------ |
+| `npm run dev`      | Next.js dev server             |
+| `npm run build`    | Prisma generate + production build |
+| `npm run db:seed`  | Seed demo users, tasks, data   |
+| `npm run db:migrate` | Create/apply migrations     |
+
+## Routes
+
+- `/` — Landing (marketing + leaderboard preview)
+- `/landing` — Redirects to `/`
+- `/dashboard` — Wallet-aware overview
+- `/leaderboard` — Category tabs, SSE stream + polling, rank-change hints, top stakers strip
+- `/profile/[username]` — Public profile, achievements, history
+- `/tasks` — Quest chains with unlock order, Ordinal burst on eligible completes, surprise-drop banner
+- `/predictions` — Markets with Base pool depth, in-app staking API + optional on-chain vault
+
+## Redis
+
+If `REDIS_URL` is unset, leaderboards use an **in-memory** sorted-set fallback so the app runs without Redis.
+
+## Base (L2)
+
+- Default wagmi chains: **Base Sepolia** then **Base**. Use the header **Base** button (injected / Coinbase Wallet).
+- `NEXT_PUBLIC_TRUST_STAKE_CONTRACT`: optional. If set, the stake panel calls `stakeOnPredictor(bytes32,bytes32)` on that contract (see `lib/contracts/trustStake.ts` — deploy a matching vault yourself). If unset, staking still updates the **in-app** prediction pool via `POST /api/predictions/[id]/stake`.
+
+## Social proof & gamification
+
+- Toasts fire on a timer (demo stream). Tier progress, streaks (localStorage), quest unlocks, and leaderboard SSE are wired for a sticky loop.
+
+## Ordinals
+
+Inscription is **not** performed on-chain in this MVP. UI and schema reserve `inscriptionId`; “Inscribe as Ordinal” shows a coming-soon toast.
+
+## Brand assets
+
+Reference art lives under `public/brand/` (optional hero usage).

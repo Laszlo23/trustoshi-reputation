@@ -1,0 +1,26 @@
+[project]
+name = "trustoshi-stacks"
+authors = []
+telemetry = false
+cache_dir = "./.cache"
+requirements = []
+
+[contracts.trustoshi-signal-pot]
+path = "trustoshi-signal-pot.clar"
+clarity_version = 2
+epoch = "2.4"
+
+[contracts.trustoshi-achievement-registry]
+path = "trustoshi-achievement-registry.clar"
+clarity_version = 2
+epoch = "2.4"
+
+[contracts.trustoshi-vault-example]
+path = "trustoshi-vault.example.clar"
+clarity_version = 2
+epoch = "2.4"
+
+[contracts.trustoshi-reputation-example]
+path = "trustoshi-reputation.example.clar"
+clarity_version = 2
+epoch = "2.4"
